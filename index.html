@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🛡️ Pilotage Conformité ERP — Culte & Associations</title>
+<style>
+  :root {
+    --bleu-nuit: #1a2744;
+    --bleu-roi: #2457a4;
+    --bleu-clair: #3b82f6;
+    --or: #c9a84c;
+    --or-clair: #f5e9c8;
+    --rouge-critique: #dc2626;
+    --rouge-bg: #fef2f2;
+    --orange-majeur: #ea580c;
+    --orange-bg: #fff7ed;
+    --vert-ok: #16a34a;
+    --vert-bg: #f0fdf4;
+    --gris-fond: #f8f9fc;
+    --gris-bord: #e2e8f0;
+    --blanc: #ffffff;
+    --texte: #1e293b;
+    --texte-doux: #64748b;
+    --radius: 12px;
+    --ombre: 0 2px 16px rgba(26,39,68,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--gris-fond);
+    color: var(--texte);
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: linear-gradient(135deg, var(--bleu-nuit) 0%, var(--bleu-roi) 100%);
+    color: var(--blanc);
+    padding: 0;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 24px 24px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .header-logo { font-size: 2.4rem; line-height:1; }
+  .header-title h1 { font-size: 1.4rem; font-weight: 700; letter-spacing:-.3px; }
+  .header-title p { font-size: .85rem; opacity: .8; margin-top:2px; }
+  .header-badge {
+    margin-left:auto;
+    background: var(--or);
+    color: var(--bleu-nuit);
+    font-size:.72rem; font-weight:700; letter-spacing:.5px;
+    padding:5px 12px; border-radius:20px;
+    text-transform:uppercase;
+  }
+
+  /* ─── NAV ONGLETS ─── */
+  .nav-tabs {
+    background: var(--bleu-nuit);
+    border-top: 1px solid rgba(255,255,255,.1);
+  }
+  .nav-tabs-inner {
+    max-width: 1100px; margin:0 auto;
+    display:flex; gap:0; overflow-x:auto;
+  }
+  .tab-btn {
+    background:none; border:none; color:rgba(255,255,255,.65);
+    font-size:.85rem; font-weight:600; padding:13px 20px;
+    cursor:pointer; border-bottom:3px solid transparent;
+    white-space:nowrap; transition:all .2s;
+  }
+  .tab-btn:hover { color:var(--blanc); }
+  .tab-btn.active {
+    color:var(--or); border-bottom-color:var(--or);
+  }
+
+  /* ─── CONTENU PRINCIPAL ─── */
+  .main { max-width:1100px; margin:0 auto; padding:24px 16px 60px; }
+
+  /* ─── SECTION CONFIGURATION ─── */
+  .config-card {
+    background:var(--blanc); border-radius:var(--radius);
+    box-shadow:var(--ombre); border:1px solid var(--gris-bord);
+    padding:24px 28px; margin-bottom:20px;
+  }
+  .config-card h2 { font-size:1.05rem; font-weight:700; color:var(--bleu-nuit); margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+
+  .config-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+
+  .config-field label {
+    display:block; font-size:.78rem; font-weight:700;
+    color:var(--texte-doux); text-transform:uppercase; letter-spacing:.5px;
+    margin-bottom:6px;
+  }
+  .config-field select, .config-field input[type=number] {
+    width:100%; padding:10px 12px; border:1.5px solid var(--gris-bord);
+    border-radius:8px; font-size:.92rem; color:var(--texte);
+    background:var(--gris-fond); transition:border .2s;
+    appearance:none;
+  }
+  .config-field select:focus, .config-field input:focus {
+    outline:none; border-color:var(--bleu-clair);
+  }
+
+  .checkbox-group { display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+  .checkbox-group label {
+    display:flex; align-items:center; gap:9px;
+    font-size:.88rem; font-weight:500; color:var(--texte);
+    text-transform:none; letter-spacing:0; cursor:pointer;
+  }
+  .checkbox-group input[type=checkbox] {
+    width:16px; height:16px; accent-color:var(--bleu-roi); cursor:pointer;
+  }
+
+  /* Badge catégorie */
+  .categorie-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:10px 16px; border-radius:8px; margin-top:12px;
+    font-size:.88rem; font-weight:700;
+  }
+  .categorie-badge.cat-1-4 { background:#dbeafe; color:#1d4ed8; }
+  .categorie-badge.cat-5   { background:#dcfce7; color:#15803d; }
+
+  /* ─── TABLEAU DE BORD ─── */
+  .dashboard-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:20px; }
+
+  .kpi-card {
+    background:var(--blanc); border-radius:var(--radius);
+    box-shadow:var(--ombre); border:1px solid var(--gris-bord);
+    padding:18px 20px; position:relative; overflow:hidden;
+  }
+  .kpi-card::before {
+    content:''; position:absolute; top:0; left:0; width:4px; height:100%;
+  }
+  .kpi-card.rouge::before { background:var(--rouge-critique); }
+  .kpi-card.orange::before { background:var(--orange-majeur); }
+  .kpi-card.vert::before  { background:var(--vert-ok); }
+  .kpi-card.bleu::before  { background:var(--bleu-clair); }
+
+  .kpi-label { font-size:.75rem; font-weight:700; color:var(--texte-doux); text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
+  .kpi-value { font-size:2rem; font-weight:800; line-height:1; }
+  .kpi-value.rouge { color:var(--rouge-critique); }
+  .kpi-value.orange { color:var(--orange-majeur); }
+  .kpi-value.vert   { color:var(--vert-ok); }
+  .kpi-value.bleu   { color:var(--bleu-clair); }
+  .kpi-sub { font-size:.78rem; color:var(--texte-doux); margin-top:4px; }
+
+  /* Barre de conformité */
+  .conformite-bar-wrapper {
+    background:var(--blanc); border-radius:var(--radius);
+    box-shadow:var(--ombre); border:1px solid var(--gris-bord);
+    padding:20px 24px; margin-bottom:20px;
+  }
+  .conformite-bar-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .conformite-bar-header h3 { font-size:.92rem; font-weight:700; color:var(--bleu-nuit); }
+  .conformite-pct { font-size:1.4rem; font-weight:800; }
+  .bar-track { background:#e2e8f0; border-radius:99px; height:14px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:99px; transition:width .5s ease; }
+  .bar-legend { display:flex; gap:16px; margin-top:10px; flex-wrap:wrap; }
+  .legend-item { display:flex; align-items:center; gap:5px; font-size:.75rem; color:var(--texte-doux); }
+  .legend-dot { width:10px; height:10px; border-radius:50%; }
+
+  /* ─── CALENDRIER ─── */
+  .calendrier-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+  .cal-item {
+    background:var(--blanc); border-radius:10px;
+    border:1px solid var(--gris-bord); padding:14px 16px;
+    display:flex; align-items:flex-start; gap:12px;
+  }
+  .cal-icon { font-size:1.5rem; line-height:1; flex-shrink:0; margin-top:2px; }
+  .cal-body {}
+  .cal-title { font-size:.88rem; font-weight:700; color:var(--texte); }
+  .cal-detail { font-size:.78rem; color:var(--texte-doux); margin-top:2px; }
+  .cal-badge {
+    display:inline-block; margin-top:5px;
+    font-size:.7rem; font-weight:700; padding:2px 8px;
+    border-radius:99px; text-transform:uppercase;
+  }
+  .cal-badge.urgent { background:#fee2e2; color:var(--rouge-critique); }
+  .cal-badge.prochain { background:#fef9c3; color:#92400e; }
+  .cal-badge.ok { background:var(--vert-bg); color:var(--vert-ok); }
+
+  /* ─── CHECKLIST ─── */
+  .checklist-section { margin-bottom:16px; }
+  .section-header {
+    display:flex; align-items:center; gap:10px;
+    background:var(--bleu-nuit); color:var(--blanc);
+    padding:12px 18px; border-radius:10px 10px 0 0;
+    cursor:pointer; user-select:none;
+  }
+  .section-header h3 { font-size:.95rem; font-weight:700; flex:1; }
+  .section-count {
+    background:rgba(255,255,255,.2); font-size:.75rem;
+    font-weight:700; padding:2px 9px; border-radius:99px;
+  }
+  .section-chevron { font-size:.85rem; transition:transform .2s; }
+  .section-chevron.open { transform:rotate(180deg); }
+
+  .checklist-items { border:1px solid var(--gris-bord); border-top:none; border-radius:0 0 10px 10px; overflow:hidden; }
+
+  .check-row {
+    background:var(--blanc); border-bottom:1px solid var(--gris-bord);
+    padding:14px 16px;
+  }
+  .check-row:last-child { border-bottom:none; }
+  .check-row.nc-row { background:#fff8f5; }
+
+  .check-row-top { display:flex; align-items:flex-start; gap:10px; }
+  .criticite-dot {
+    width:10px; height:10px; border-radius:50%;
+    flex-shrink:0; margin-top:5px;
+  }
+  .criticite-dot.critique { background:var(--rouge-critique); }
+  .criticite-dot.majeur   { background:var(--orange-majeur); }
+  .criticite-dot.mineur   { background:#eab308; }
+
+  .check-content { flex:1; min-width:0; }
+  .check-label { font-size:.88rem; font-weight:600; color:var(--texte); line-height:1.4; }
+  .check-ref {
+    font-size:.72rem; color:var(--texte-doux); margin-top:3px;
+    font-family: 'Courier New', monospace;
+  }
+
+  .check-badge {
+    font-size:.7rem; font-weight:700; padding:2px 8px;
+    border-radius:99px; flex-shrink:0; margin-top:2px;
+  }
+  .check-badge.critique-badge { background:var(--rouge-bg); color:var(--rouge-critique); }
+  .check-badge.majeur-badge   { background:var(--orange-bg); color:var(--orange-majeur); }
+  .check-badge.mineur-badge   { background:#fefce8; color:#92400e; }
+
+  .check-actions { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .btn-check {
+    padding:6px 14px; border:none; border-radius:6px;
+    font-size:.78rem; font-weight:700; cursor:pointer;
+    transition:all .15s; letter-spacing:.3px;
+  }
+  .btn-c  { background:var(--vert-bg);  color:var(--vert-ok);  border:1.5px solid #86efac; }
+  .btn-nc { background:var(--rouge-bg); color:var(--rouge-critique); border:1.5px solid #fca5a5; }
+  .btn-so { background:#f1f5f9;         color:var(--texte-doux); border:1.5px solid #cbd5e1; }
+  .btn-c.selected  { background:var(--vert-ok);  color:#fff; }
+  .btn-nc.selected { background:var(--rouge-critique); color:#fff; }
+  .btn-so.selected { background:var(--texte-doux); color:#fff; }
+
+  .nc-fields {
+    margin-top:12px; padding:12px 14px; background:#fff8f5;
+    border:1px solid #fca5a5; border-radius:8px; display:none;
+  }
+  .nc-fields.show { display:block; }
+  .nc-fields-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .nc-field label { font-size:.72rem; font-weight:700; color:var(--texte-doux); text-transform:uppercase; display:block; margin-bottom:4px; }
+  .nc-field input, .nc-field textarea, .nc-field select {
+    width:100%; padding:7px 10px; border:1.5px solid #fca5a5;
+    border-radius:6px; font-size:.82rem; background:#fff;
+  }
+  .nc-field textarea { height:54px; resize:vertical; }
+
+  /* Infobulle */
+  .tooltip-wrap { position:relative; display:inline-flex; align-items:center; gap:4px; }
+  .tooltip-icon {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:15px; height:15px; border-radius:50%;
+    background:var(--bleu-clair); color:#fff;
+    font-size:.6rem; font-weight:800; cursor:help;
+    flex-shrink:0;
+  }
+  .tooltip-text {
+    display:none; position:absolute; bottom:calc(100% + 6px); left:50%;
+    transform:translateX(-50%); background:var(--bleu-nuit); color:#fff;
+    font-size:.72rem; padding:7px 11px; border-radius:7px; white-space:nowrap;
+    z-index:999; pointer-events:none; font-weight:400; line-height:1.4;
+    max-width:240px; white-space:normal; text-align:center;
+  }
+  .tooltip-wrap:hover .tooltip-text { display:block; }
+
+  /* ─── ALERTES MODULE SPÉCIFIQUE ─── */
+  .alert-box {
+    border-radius:10px; padding:14px 16px; margin-bottom:12px;
+    border-left:4px solid; display:flex; gap:10px; align-items:flex-start;
+  }
+  .alert-box.rouge { background:var(--rouge-bg); border-color:var(--rouge-critique); }
+  .alert-box.orange { background:var(--orange-bg); border-color:var(--orange-majeur); }
+  .alert-box.bleu { background:#eff6ff; border-color:var(--bleu-clair); }
+  .alert-box .alert-icon { font-size:1.2rem; flex-shrink:0; }
+  .alert-box .alert-text { font-size:.85rem; line-height:1.5; }
+  .alert-box .alert-text strong { display:block; margin-bottom:3px; }
+
+  /* ─── BOUTONS D'ACTION ─── */
+  .action-bar { display:flex; gap:12px; flex-wrap:wrap; margin-top:20px; }
+  .btn-action {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:11px 20px; border:none; border-radius:8px;
+    font-size:.88rem; font-weight:700; cursor:pointer;
+    transition:all .2s; letter-spacing:.2px;
+  }
+  .btn-action.primary { background:var(--bleu-roi); color:#fff; }
+  .btn-action.primary:hover { background:var(--bleu-nuit); }
+  .btn-action.secondary { background:var(--blanc); color:var(--bleu-roi); border:1.5px solid var(--bleu-roi); }
+  .btn-action.secondary:hover { background:#eff6ff; }
+  .btn-action.danger { background:var(--rouge-critique); color:#fff; }
+
+  /* ─── ONGLET EXPORT ─── */
+  .export-section {
+    background:var(--blanc); border-radius:var(--radius);
+    box-shadow:var(--ombre); border:1px solid var(--gris-bord);
+    padding:24px 28px;
+  }
+  .export-section h2 { font-size:1.05rem; font-weight:700; color:var(--bleu-nuit); margin-bottom:16px; }
+  .export-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .export-card {
+    border:1.5px solid var(--gris-bord); border-radius:10px;
+    padding:18px; text-align:center; cursor:pointer;
+    transition:all .2s;
+  }
+  .export-card:hover { border-color:var(--bleu-clair); background:#f0f9ff; }
+  .export-card .export-ico { font-size:2rem; margin-bottom:8px; }
+  .export-card .export-name { font-size:.88rem; font-weight:700; color:var(--texte); }
+  .export-card .export-desc { font-size:.75rem; color:var(--texte-doux); margin-top:4px; }
+
+  /* ─── PANEL MASQUÉ ─── */
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+
+  /* ─── GLOSSAIRE ─── */
+  .glossaire-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+  .glossaire-item {
+    background:var(--blanc); border-radius:10px; padding:14px 16px;
+    border:1px solid var(--gris-bord);
+  }
+  .glossaire-item dt { font-size:.88rem; font-weight:700; color:var(--bleu-roi); margin-bottom:3px; }
+  .glossaire-item dd { font-size:.82rem; color:var(--texte-doux); line-height:1.5; }
+
+  /* Responsive */
+  @media(max-width:600px) {
+    .nc-fields-grid { grid-template-columns:1fr; }
+    .header-badge { display:none; }
+    .config-grid { grid-template-columns:1fr; }
+  }
+
+  /* Print */
+  @media print {
+    header, .nav-tabs, .action-bar, .export-section, .btn-action { display:none!important; }
+    .tab-panel { display:block!important; }
+    .check-row { break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-logo">⛪</div>
+    <div class="header-title">
+      <h1>Outil de Pilotage Conformité ERP</h1>
+      <p>Spécial culte, paroisses et associations — Arrêté du 25 juin 1980</p>
+    </div>
+    <div class="header-badge">🛡️ Version 2026</div>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <div class="nav-tabs-inner">
+    <button class="tab-btn active" onclick="showTab('config')">⚙️ Mon établissement</button>
+    <button class="tab-btn" onclick="showTab('tableau')">📊 Tableau de bord</button>
+    <button class="tab-btn" onclick="showTab('checklist')">✅ Diagnostic terrain</button>
+    <button class="tab-btn" onclick="showTab('calendrier')">📅 Calendrier</button>
+    <button class="tab-btn" onclick="showTab('specifique')">⛪ Module spécifique</button>
+    <button class="tab-btn" onclick="showTab('export')">📥 Exporter</button>
+    <button class="tab-btn" onclick="showTab('glossaire')">📖 Aide & Glossaire</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ══════════════════════════════════════════════
+     ONGLET 1 — CONFIGURATION
+══════════════════════════════════════════════ -->
+<div id="tab-config" class="tab-panel active">
+  <div class="config-card">
+    <h2>⚙️ Configurer mon établissement</h2>
+    <div class="config-grid">
+
+      <div class="config-field">
+        <label>
+          <span class="tooltip-wrap">Type d'ERP
+            <span class="tooltip-icon">?</span>
+            <span class="tooltip-text">Le « type » ERP définit l'activité principale du bâtiment. V = culte, L = salles de réunion, R = accueil de mineurs/catéchisme.</span>
+          </span>
+        </label>
+        <select id="sel-type" onchange="recalculer()">
+          <option value="">— Choisir —</option>
+          <option value="V">⛪ Église / Édifice du culte (Type V)</option>
+          <option value="L">🎭 Salle paroissiale / polyvalente (Type L)</option>
+          <option value="R">👧 Accueil mineurs / Catéchisme (Type R)</option>
+          <option value="VL">⛪🎭 Église + salle annexe (V+L)</option>
+        </select>
+      </div>
+
+      <div class="config-field">
+        <label>
+          <span class="tooltip-wrap">Effectif maximal du public
+            <span class="tooltip-icon">?</span>
+            <span class="tooltip-text">Nombre de personnes présentes simultanément au maximum (hors personnel). Comptez les places debout si vous recevez des processions ou concerts.</span>
+          </span>
+        </label>
+        <input type="number" id="inp-effectif" value="100" min="1" max="9999" onchange="recalculer()" oninput="recalculer()">
+      </div>
+
+      <div class="config-field">
+        <label>Caractéristiques du bâtiment</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" id="chk-etage" onchange="recalculer()"> 🏢 Présence d'un ou plusieurs étages</label>
+          <label><input type="checkbox" id="chk-sommeil" onchange="recalculer()"> 🛏️ Locaux à sommeil (hébergement)</label>
+          <label><input type="checkbox" id="chk-cierges" onchange="recalculer()"> 🕯️ Utilisation de cierges / flammes nues</label>
+          <label><input type="checkbox" id="chk-orgue" onchange="recalculer()"> 🎵 Orgue ou sonorisation lourde</label>
+          <label><input type="checkbox" id="chk-mineurs" onchange="recalculer()"> 👧 Accueil de mineurs (catéchisme, ACM)</label>
+          <label><input type="checkbox" id="chk-cuisine" onchange="recalculer()"> 🍽️ Cuisine / préparation repas</label>
+          <label><input type="checkbox" id="chk-ascenseur" onchange="recalculer()"> 🛗 Ascenseur ou monte-charge</label>
+        </div>
+      </div>
+
+      <div class="config-field">
+        <label>Catégorie ERP calculée</label>
+        <div id="badge-categorie" class="categorie-badge cat-5">
+          <span>📋</span>
+          <span id="txt-categorie">Saisissez les infos ci-contre</span>
+        </div>
+        <p style="font-size:.75rem;color:var(--texte-doux);margin-top:8px;" id="txt-detail-cat"></p>
+      </div>
+
+    </div>
+
+    <div class="action-bar" style="margin-top:20px;">
+      <button class="btn-action primary" onclick="showTab('checklist');showTab('checklist');">
+        ✅ Lancer le diagnostic
+      </button>
+      <button class="btn-action secondary" onclick="showTab('tableau')">
+        📊 Voir le tableau de bord
+      </button>
+    </div>
+  </div>
+
+  <div class="config-card" style="border-left:4px solid var(--or);">
+    <h2>ℹ️ Comment utiliser cet outil ?</h2>
+    <ol style="padding-left:20px;line-height:2;font-size:.88rem;color:var(--texte-doux);">
+      <li><strong>Configurez</strong> votre établissement dans cet onglet.</li>
+      <li>Consultez le <strong>Tableau de bord</strong> pour voir votre score global.</li>
+      <li>Déroulez le <strong>Diagnostic terrain</strong> pour cocher chaque point.</li>
+      <li>Consultez le <strong>Calendrier</strong> des vérifications obligatoires.</li>
+      <li>Si vous êtes une église, consultez le <strong>Module spécifique</strong>.</li>
+      <li><strong>Exportez</strong> votre plan d'action pour le Conseil Paroissial.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     ONGLET 2 — TABLEAU DE BORD
+══════════════════════════════════════════════ -->
+<div id="tab-tableau" class="tab-panel">
+
+  <div class="conformite-bar-wrapper">
+    <div class="conformite-bar-header">
+      <h3>📊 Score global de conformité</h3>
+      <div class="conformite-pct" id="pct-global" style="color:var(--bleu-roi)">—</div>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="bar-global" style="width:0%;background:var(--bleu-clair);"></div></div>
+    <div class="bar-legend">
+      <span class="legend-item"><span class="legend-dot" style="background:var(--vert-ok)"></span> Conforme</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--rouge-critique)"></span> Non-conforme</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#e2e8f0"></span> Non évalué</span>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="kpi-card rouge">
+      <div class="kpi-label">⚠️ Non-conformités critiques</div>
+      <div class="kpi-value rouge" id="kpi-critique">0</div>
+      <div class="kpi-sub">Responsabilité pénale engagée</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">🔶 Écarts majeurs</div>
+      <div class="kpi-value orange" id="kpi-majeur">0</div>
+      <div class="kpi-sub">Impact organisationnel fort</div>
+    </div>
+    <div class="kpi-card vert">
+      <div class="kpi-label">✅ Points conformes</div>
+      <div class="kpi-value vert" id="kpi-ok">0</div>
+      <div class="kpi-sub">Exigences validées</div>
+    </div>
+    <div class="kpi-card bleu">
+      <div class="kpi-label">📋 Points à évaluer</div>
+      <div class="kpi-value bleu" id="kpi-total">0</div>
+      <div class="kpi-sub">Exigences applicables à votre ERP</div>
+    </div>
+  </div>
+
+  <div class="config-card">
+    <h2>🚨 Non-conformités critiques identifiées</h2>
+    <div id="liste-nc-critique" style="font-size:.85rem;color:var(--texte-doux);">
+      Lancez d'abord le diagnostic (onglet ✅) pour voir les résultats ici.
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     ONGLET 3 — CHECKLIST
+══════════════════════════════════════════════ -->
+<div id="tab-checklist" class="tab-panel">
+
+  <div style="margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <select style="padding:8px 12px;border:1.5px solid var(--gris-bord);border-radius:8px;font-size:.85rem;" id="filtre-criticite" onchange="filtrerChecklist()">
+      <option value="tous">Toutes les criticités</option>
+      <option value="Critique">🔴 Critique uniquement</option>
+      <option value="Majeur">🟠 Majeur uniquement</option>
+      <option value="Mineur">🟡 Mineur uniquement</option>
+    </select>
+    <select style="padding:8px 12px;border:1.5px solid var(--gris-bord);border-radius:8px;font-size:.85rem;" id="filtre-statut" onchange="filtrerChecklist()">
+      <option value="tous">Tous les statuts</option>
+      <option value="NC">Non-conformes seulement</option>
+      <option value="C">Conformes seulement</option>
+      <option value="?">Non évalués</option>
+    </select>
+    <span style="font-size:.82rem;color:var(--texte-doux);margin-left:auto;" id="txt-nb-affich"></span>
+  </div>
+
+  <div id="checklist-container">
+    <!-- Généré dynamiquement par JS -->
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     ONGLET 4 — CALENDRIER
+══════════════════════════════════════════════ -->
+<div id="tab-calendrier" class="tab-panel">
+
+  <div class="config-card">
+    <h2>📅 Calendrier des vérifications réglementaires obligatoires</h2>
+    <p style="font-size:.83rem;color:var(--texte-doux);margin-bottom:16px;">
+      Ces échéances sont calculées à partir d'aujourd'hui. Certaines dépendent de votre type d'ERP et de votre configuration.
+    </p>
+    <div class="calendrier-grid" id="calendrier-container">
+    </div>
+  </div>
+
+  <div class="config-card" style="border-left:4px solid var(--rouge-critique);">
+    <h2>🚨 Rappels réglementaires annuels</h2>
+    <ul style="padding-left:20px;line-height:2;font-size:.85rem;color:var(--texte-doux);">
+      <li><strong>1er janvier :</strong> Vérification de la validité des contrats de maintenance (extincteurs, électricité, ascenseur)</li>
+      <li><strong>Mars :</strong> Mise à jour du Document Unique d'Évaluation des Risques (DUER)</li>
+      <li><strong>Avant toute ouverture au public :</strong> S'assurer que le registre de sécurité est tenu à jour</li>
+      <li><strong>Avant chaque grand rassemblement :</strong> Vérification des issues de secours et des extincteurs</li>
+      <li><strong>Trimestriel :</strong> Contrôle visuel des BAES (blocs d'éclairage de secours)</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     ONGLET 5 — MODULE SPÉCIFIQUE
+══════════════════════════════════════════════ -->
+<div id="tab-specifique" class="tab-panel">
+
+  <div id="module-culte-container">
+    <!-- Affiché selon le type -->
+  </div>
+
+  <div id="module-mineurs-container">
+    <!-- Affiché selon la présence de mineurs -->
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     ONGLET 6 — EXPORT
+══════════════════════════════════════════════ -->
+<div id="tab-export" class="tab-panel">
+  <div class="export-section">
+    <h2>📥 Exporter votre plan d'action</h2>
+    <p style="font-size:.85rem;color:var(--texte-doux);margin-bottom:18px;">
+      Téléchargez votre rapport de conformité pour le présenter à votre Conseil Paroissial ou Conseil d'Administration.
+    </p>
+    <div class="export-options">
+      <div class="export-card" onclick="exportCSV()">
+        <div class="export-ico">📊</div>
+        <div class="export-name">Tableau CSV</div>
+        <div class="export-desc">Pour Excel ou LibreOffice. Toutes les non-conformités avec actions correctives.</div>
+      </div>
+      <div class="export-card" onclick="exportJSON()">
+        <div class="export-ico">🗃️</div>
+        <div class="export-name">Fichier JSON</div>
+        <div class="export-desc">Format structuré pour archivage ou intégration dans un autre outil.</div>
+      </div>
+      <div class="export-card" onclick="window.print()">
+        <div class="export-ico">🖨️</div>
+        <div class="export-name">Impression PDF</div>
+        <div class="export-desc">Imprimez directement ou sauvegardez en PDF via votre navigateur (Ctrl+P).</div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px; padding:16px; background:var(--gris-fond); border-radius:10px; font-size:.83rem; color:var(--texte-doux);">
+      <strong style="color:var(--texte);">📌 Contenu de l'export :</strong><br>
+      L'export comprend : le profil de l'établissement, le score de conformité, la liste de toutes les non-conformités identifiées (avec criticité, référence réglementaire, action corrective saisie, responsable et échéance), ainsi que le calendrier des prochaines vérifications.
+    </div>
+
+    <div class="action-bar">
+      <button class="btn-action primary" onclick="exportCSV()">📊 Télécharger le CSV</button>
+      <button class="btn-action secondary" onclick="exportJSON()">🗃️ Télécharger le JSON</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     ONGLET 7 — GLOSSAIRE
+══════════════════════════════════════════════ -->
+<div id="tab-glossaire" class="tab-panel">
+  <div class="config-card">
+    <h2>📖 Glossaire des acronymes et termes techniques</h2>
+    <dl class="glossaire-grid" id="glossaire-container">
+    </dl>
+  </div>
+
+  <div class="config-card" style="margin-top:16px;">
+    <h2>📋 Classification des ERP — Catégories</h2>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:.83rem;">
+        <thead>
+          <tr style="background:var(--bleu-nuit);color:#fff;">
+            <th style="padding:10px 14px;text-align:left;">Catégorie</th>
+            <th style="padding:10px 14px;text-align:left;">Effectif</th>
+            <th style="padding:10px 14px;text-align:left;">Type V (Culte)</th>
+            <th style="padding:10px 14px;text-align:left;">Type L (Salle)</th>
+            <th style="padding:10px 14px;text-align:left;">Type R (Mineurs)</th>
+          </tr>
+        </thead>
+        <tbody id="table-categorie">
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="config-card" style="margin-top:16px;border-left:4px solid var(--rouge-critique);">
+    <h2>⚖️ Responsabilités du responsable d'ERP</h2>
+    <div style="font-size:.85rem;line-height:1.8;color:var(--texte-doux);">
+      <p><strong style="color:var(--texte);">Responsabilité pénale :</strong> Le responsable légal de l'ERP (curé, président d'association, gérant) peut être poursuivi pénalement en cas d'accident si les obligations réglementaires n'ont pas été respectées (articles L143-1 et suivants du CCH).</p>
+      <br>
+      <p><strong style="color:var(--texte);">Sanction administrative :</strong> La commission de sécurité peut ordonner la fermeture immédiate d'un ERP non conforme. La réouverture nécessite une nouvelle visite de conformité.</p>
+      <br>
+      <p><strong style="color:var(--texte);">Principe de non-délégation :</strong> La responsabilité de l'exploitant ne peut pas être transférée à un prestataire technique. L'exploitant reste responsable même s'il a confié la maintenance à un tiers.</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   BASE DE DONNÉES DES EXIGENCES ERP
+   Extraite des fichiers Excel audit_v5 et Audit_ERP_Exhaustif
+════════════════════════════════════════════════════════════ */
+
+const EXIGENCES = [
+  /* ── SÉCURITÉ INCENDIE ── */
+  {id:'SI-001', theme:'Sécurité Incendie', sous:'Dégagements',
+   label:'Les dégagements (couloirs, sorties) sont libres en permanence, sans obstacle ni stockage',
+   ref:'Arrêté 25/06/1980 — CO 34 à CO 42 ; CCH L.143-2',
+   criticite:'Critique', periodes:null, types:['V','L','R','VL'], cat5:true},
+  {id:'SI-002', theme:'Sécurité Incendie', sous:'Dégagements',
+   label:'Les largeurs de passage respectent au minimum 2 unités de passage (UP ≈ 0,60 m) en sortie principale',
+   ref:'Arrêté 25/06/1980 — CO 36',
+   criticite:'Majeur', periodes:null, types:['V','L','R','VL'], cat5:true},
+  {id:'SI-003', theme:'Sécurité Incendie', sous:'Dégagements',
+   label:'Les portes s\'ouvrent dans le sens de l\'évacuation (vers l\'extérieur) si effectif > 50 personnes',
+   ref:'Arrêté 25/06/1980 — CO 38',
+   criticite:'Majeur', periodes:null, types:['V','L','R','VL'], cat5:false},
+  {id:'SI-004', theme:'Sécurité Incendie', sous:'Dégagements',
+   label:'Les portes s\'ouvrent sans clé, sans effort excessif, manœuvrables de l\'intérieur',
+   ref:'Arrêté 25/06/1980 — CO 39',
+   criticite:'Critique', periodes:null, types:['V','L','R','VL'], cat5:true},
+  {id:'SI-005', theme:'Sécurité Incendie', sous:'Dégagements',
+   label:'Les escaliers sont conformes : largeur suffisante, main-courante, éclairage, sans obstacle',
+   ref:'Arrêté 25/06/1980 — CO 40',
+   criticite:'Majeur', periodes:null, types:['V','L','R','VL'], cat5:true, reqEtage:true},
+  {id:'SI-006', theme:'Sécurité Incendie', sous:'Extincteurs',
+   label:'Des extincteurs portatifs sont présents, visibles, accessibles et signalés (1 pour 300 m² min.)',
+   ref:'Arrêté 25/06/1980 — MS 73 ; Norme NF EN 3-7',
+   criticite:'Critique', periodicite:'Annuelle (vérification par prestataire agréé)',
+   types:['V','L','R','VL'], cat5:true},
+  {id:'SI-007', theme:'Sécurité Incendie', sous:'Extincteurs',
+   label:'Les extincteurs ont été vérifiés par un organisme agréé dans les 12 derniers mois',
+   ref:'Code du travail R.4226-16 ; Arrêté 25/06/1980 — MS 73',
+   criticite:'Critique', periodicite:'Annuelle', types:['V','L','R','VL'], cat5:true},
+  {id:'SI-008', theme:'Sécurité Incendie', sous:'Alarme',
+   label:'Un système d\'alarme incendie est présent et audible dans l\'ensemble du bâtiment',
+   ref:'Arrêté 25/06/1980 — MS 62 à MS 70',
+   criticite:'Critique', periodicite:'Vérification annuelle',
+   types:['V','L','R','VL'], cat5:true},
+  {id:'SI-009', theme:'Sécurité Incendie', sous:'Alarme',
+   label:'Les déclencheurs manuels (boîtiers rouges bris-de-glace) sont visibles et à hauteur 0,90-1,30 m',
+   ref:'Arrêté 25/06/1980 — MS 65',
+   criticite:'Majeur', types:['V','L','R','VL'], cat5:false},
+  {id:'SI-010', theme:'Sécurité Incendie', sous:'Éclairage de sécurité',
+   label:'Des BAES (Blocs Autonomes d\'Éclairage de Sécurité) sont présents sur les cheminements d\'évacuation',
+   ref:'Arrêté 14/12/2011 ; Code du travail R.4226-19',
+   criticite:'Critique', periodicite:'Mensuelle (test fonctionnement) + Semestrielle (test autonomie 1h)',
+   types:['V','L','R','VL'], cat5:true},
+  {id:'SI-011', theme:'Sécurité Incendie', sous:'Éclairage de sécurité',
+   label:'Les BAES ont été testés dans le mois en cours (appui sur le bouton de test)',
+   ref:'Arrêté 14/12/2011 — Art. 4',
+   criticite:'Majeur', periodicite:'Mensuelle', types:['V','L','R','VL'], cat5:true},
+  {id:'SI-012', theme:'Sécurité Incendie', sous:'Désenfumage',
+   label:'Les dispositifs de désenfumage (ouvrants en toiture, ventouses) sont fonctionnels et accessibles',
+   ref:'Arrêté 25/06/1980 — Section DF ; CCH R.143-21',
+   criticite:'Majeur', periodicite:'Annuelle', types:['V','L','R','VL'], cat5:false},
+  {id:'SI-013', theme:'Sécurité Incendie', sous:'Compartimentage',
+   label:'Les portes coupe-feu sont conformes, équipées de ferme-porte et ne sont pas calées ouvertes',
+   ref:'Arrêté 25/06/1980 — CO 26',
+   criticite:'Critique', types:['V','L','R','VL'], cat5:false, reqEtage:true},
+  {id:'SI-014', theme:'Sécurité Incendie', sous:'Compartimentage',
+   label:'Les locaux techniques (chaufferie, local électrique) sont isolés par des parois coupe-feu (EI 60 min.)',
+   ref:'Arrêté 25/06/1980 — CO 25 et CO 30',
+   criticite:'Critique', types:['V','L','R','VL'], cat5:true},
+  {id:'SI-015', theme:'Sécurité Incendie', sous:'Exercice évacuation',
+   label:'Un exercice d\'évacuation a été réalisé dans les 6 derniers mois et consigné dans le registre',
+   ref:'Code du travail R.4227-39 ; Arrêté 25/06/1980 MS 46',
+   criticite:'Majeur', periodicite:'Semestrielle', types:['V','L','R','VL'], cat5:true},
+  {id:'SI-016', theme:'Sécurité Incendie', sous:'Affichage consignes',
+   label:'Les consignes d\'incendie et le plan d\'évacuation sont affichés de manière visible dans le bâtiment',
+   ref:'Code du travail R.4227-28 et R.4227-37',
+   criticite:'Critique', types:['V','L','R','VL'], cat5:true},
+
+  /* ── INSTALLATIONS TECHNIQUES ── */
+  {id:'IT-001', theme:'Installations Techniques', sous:'Électricité',
+   label:'L\'installation électrique a été vérifiée par un organisme agréé dans les 12 derniers mois (ou 5 ans pour Cat.5)',
+   ref:'Arrêté 25/06/1980 — Section EL ; Code du travail R.4226-1 à R.4226-21 ; NF C 15-100',
+   criticite:'Critique', periodicite:'Annuelle (Cat.1-4) / Tous les 5 ans (Cat.5)',
+   types:['V','L','R','VL'], cat5:true},
+  {id:'IT-002', theme:'Installations Techniques', sous:'Électricité',
+   label:'Aucun câble dénudé, aucune rallonge permanente, aucun matériel électrique défectueux n\'est visible',
+   ref:'Arrêté 25/06/1980 — EL 18 à EL 22 ; Code du travail R.4226-1',
+   criticite:'Critique', types:['V','L','R','VL'], cat5:true},
+  {id:'IT-003', theme:'Installations Techniques', sous:'Électricité',
+   label:'Les tableaux électriques sont fermés, identifiés et accessibles uniquement au personnel autorisé',
+   ref:'Arrêté 25/06/1980 — EL 12 à EL 16 ; Code du travail R.4226-10',
+   criticite:'Majeur', types:['V','L','R','VL'], cat5:true},
+  {id:'IT-004', theme:'Installations Techniques', sous:'Chauffage',
+   label:'L\'installation de chauffage (chaudière, poêle fixe) est entretenue annuellement par un professionnel',
+   ref:'Arrêté 25/06/1980 — Section CH ; Code du travail R.4227-46',
+   criticite:'Majeur', periodicite:'Annuelle', types:['V','L','R','VL'], cat5:true},
+  {id:'IT-005', theme:'Installations Techniques', sous:'Chauffage',
+   label:'AUCUN appareil de chauffage mobile (radiateur d\'appoint) n\'est utilisé en présence du public',
+   ref:'Arrêté 25/06/1980 — CH 57 ; Dispositions particulières type V',
+   criticite:'Critique', types:['V','L','R','VL'], cat5:true},
+  {id:'IT-006', theme:'Installations Techniques', sous:'Gaz',
+   label:'L\'installation de gaz est vérifiée par un organisme agréé. Les organes de coupure sont accessibles et identifiés',
+   ref:'Arrêté 25/06/1980 — Section GZ ; Code du travail R.4227-46 à R.4227-52 ; NF DTU 61.1',
+   criticite:'Critique', periodicite:'Périodique selon contrat', types:['V','L','R','VL'], cat5:true},
+  {id:'IT-007', theme:'Installations Techniques', sous:'Ascenseur',
+   label:'L\'ascenseur fait l\'objet d\'un contrat d\'entretien et d\'un contrôle technique tous les 5 ans',
+   ref:'CCH L134-3 et L134-4',
+   criticite:'Critique', periodicite:'Contrôle tous les 5 ans + entretien continu',
+   types:['V','L','R','VL'], cat5:true, reqAscenseur:true},
+  {id:'IT-008', theme:'Installations Techniques', sous:'Défibrillateur',
+   label:'Un défibrillateur automatisé externe (DAE) est présent, visible, signalé et entretenu (Cat.1 à 4)',
+   ref:'CCH L157-2 / R157-1 ; Code de la santé publique L5212-1',
+   criticite:'Critique', periodicite:'Maintenance selon recommandation fabricant',
+   types:['V','L','R','VL'], cat5:false},
+
+  /* ── ACCESSIBILITÉ PMR ── */
+  {id:'AC-001', theme:'Accessibilité PMR', sous:'Cheminements',
+   label:'Le cheminement extérieur et intérieur est continu, sans ressaut > 2 cm, largeur ≥ 1,40 m',
+   ref:'CCH R.111-19-2 à R.111-19-7 ; Arrêté 08/12/2014 art. 2 à 7',
+   criticite:'Critique', types:['V','L','R','VL'], cat5:true},
+  {id:'AC-002', theme:'Accessibilité PMR', sous:'Cheminements',
+   label:'Les pentes respectent les seuils : 5% sans limite / 8% sur 2m max / 10% sur 0,50m max',
+   ref:'Arrêté 08/12/2014 art. 3',
+   criticite:'Majeur', types:['V','L','R','VL'], cat5:true},
+  {id:'AC-003', theme:'Accessibilité PMR', sous:'Sanitaires',
+   label:'Au moins un sanitaire accessible PMR est présent (rotation Ø1,50m, barre appui, espace usage 0,80x1,30m)',
+   ref:'Arrêté 08/12/2014 art. 12 à 14 ; CCH R.111-19-2',
+   criticite:'Majeur', types:['V','L','R','VL'], cat5:true},
+  {id:'AC-004', theme:'Accessibilité PMR', sous:'Sanitaires',
+   label:'La porte du sanitaire PMR permet un passage utile ≥ 0,83m et s\'ouvre sans effort excessif',
+   ref:'Arrêté 08/12/2014 art. 12',
+   criticite:'Majeur', types:['V','L','R','VL'], cat5:true},
+  {id:'AC-005', theme:'Accessibilité PMR', sous:'Signalétique',
+   label:'La signalétique est lisible, contrastée, positionnée entre 1,10 m et 1,60 m',
+   ref:'Arrêté 08/12/2014 art. 7, 10 et 11 ; CCH R.111-19-7',
+   criticite:'Mineur', types:['V','L','R','VL'], cat5:true},
+  {id:'AC-006', theme:'Accessibilité PMR', sous:'Registre accessibilité',
+   label:'Un registre public d\'accessibilité est tenu et mis à disposition du public à l\'accueil',
+   ref:'CCH L164-1 / R164-6',
+   criticite:'Majeur', types:['V','L','R','VL'], cat5:false},
+  {id:'AC-007', theme:'Accessibilité PMR', sous:'Autorisation',
+   label:'Un Ad\'AP (Agenda d\'Accessibilité Programmée) est en cours ou l\'établissement est conforme',
+   ref:'Ordonnance du 26/09/2014 ; CCH L122-3',
+   criticite:'Majeur', types:['V','L','R','VL'], cat5:true},
+
+  /* ── ORGANISATION / REGISTRE ── */
+  {id:'OR-001', theme:'Organisation & Registre de Sécurité', sous:'Registre de sécurité',
+   label:'Le registre de sécurité ERP est tenu, à jour et disponible sur place pour la commission de sécurité',
+   ref:'CCH R.143-44 ; Arrêté 25/06/1980 ; Code du travail R.4227-38',
+   criticite:'Critique', types:['V','L','R','VL'], cat5:true},
+  {id:'OR-002', theme:'Organisation & Registre de Sécurité', sous:'Registre de sécurité',
+   label:'Le registre contient : les rapports de vérification, les comptes-rendus d\'exercices, les formations',
+   ref:'CCH R.143-44',
+   criticite:'Majeur', types:['V','L','R','VL'], cat5:true},
+  {id:'OR-003', theme:'Organisation & Registre de Sécurité', sous:'Formation du personnel',
+   label:'Le personnel ou les bénévoles présents ont été informés / formés aux consignes d\'évacuation incendie',
+   ref:'Code du travail R.4227-28 à R.4227-39 ; Arrêté 25/06/1980 MS 46',
+   criticite:'Majeur', types:['V','L','R','VL'], cat5:true},
+  {id:'OR-004', theme:'Organisation & Registre de Sécurité', sous:'Numéros d\'urgence',
+   label:'Les numéros d\'urgence (15 SAMU, 17 Police, 18 Pompiers, 112, 119 Enfance en danger) sont affichés',
+   ref:'Code du travail R.4227-31',
+   criticite:'Majeur', types:['V','L','R','VL'], cat5:true},
+  {id:'OR-005', theme:'Organisation & Registre de Sécurité', sous:'Autorisation d\'ouverture',
+   label:'L\'arrêté préfectoral d\'ouverture au public est en cours de validité et disponible',
+   ref:'CCH L122-5',
+   criticite:'Critique', types:['V','L','R','VL'], cat5:false},
+  {id:'OR-006', theme:'Organisation & Registre de Sécurité', sous:'Commission de sécurité',
+   label:'La visite de la commission de sécurité a été réalisée dans les délais réglementaires (selon catégorie)',
+   ref:'CCH R.123-22 et suivants',
+   criticite:'Critique', periodicite:'Selon catégorie (3 à 5 ans pour Cat.1-4)', types:['V','L','R','VL'], cat5:false},
+  {id:'OR-007', theme:'Organisation & Registre de Sécurité', sous:'DUERP',
+   label:'Le Document Unique d\'Évaluation des Risques Professionnels (DUERP) est rédigé et mis à jour',
+   ref:'Code du travail L4121-3 / R4121-1 à R4121-4',
+   criticite:'Critique', periodicite:'Annuelle minimum', types:['V','L','R','VL'], cat5:true},
+
+  /* ── SPÉCIFIQUE CULTE TYPE V ── */
+  {id:'CV-001', theme:'Spécifique Culte (Type V)', sous:'Cierges et flammes nues',
+   label:'Les cierges sont dans des zones dédiées, sur supports stables, incombustibles, avec récupérateurs de cire',
+   ref:'Arrêté 25/06/1980 — Dispositions particulières Type V, art. V 1 à V 5',
+   criticite:'Majeur', types:['V','VL'], cat5:true, reqCierges:true},
+  {id:'CV-002', theme:'Spécifique Culte (Type V)', sous:'Cierges et flammes nues',
+   label:'Les cierges allumés ne sont jamais laissés sans surveillance dans un espace fermé ou non occupé',
+   ref:'Arrêté 25/06/1980 — Type V art. V 3',
+   criticite:'Critique', types:['V','VL'], cat5:true, reqCierges:true},
+  {id:'CV-003', theme:'Spécifique Culte (Type V)', sous:'Cierges et flammes nues',
+   label:'Les matériaux autour des espaces cierges (nappes, décorations) sont ignifugés ou distants des flammes',
+   ref:'Arrêté 25/06/1980 — Type V art. V 5',
+   criticite:'Majeur', types:['V','VL'], cat5:true, reqCierges:true},
+  {id:'CV-004', theme:'Spécifique Culte (Type V)', sous:'Installations électriques spécifiques',
+   label:'L\'installation électrique de l\'orgue est vérifiée et ne présente aucun risque d\'échauffement',
+   ref:'Arrêté 25/06/1980 — EL 23 à EL 28',
+   criticite:'Majeur', types:['V','VL'], cat5:true, reqOrgue:true},
+  {id:'CV-005', theme:'Spécifique Culte (Type V)', sous:'Installations électriques spécifiques',
+   label:'Les installations électriques temporaires (crèches, autels de Noël, illuminations) sont sécurisées',
+   ref:'Arrêté 25/06/1980 — EL 18 à EL 22',
+   criticite:'Majeur', types:['V','VL'], cat5:true},
+  {id:'CV-006', theme:'Spécifique Culte (Type V)', sous:'Chauffage',
+   label:'Le chauffage est fixe et conforme. Aucun chauffage mobile de type « soufflant » n\'est utilisé lors des offices',
+   ref:'Arrêté 25/06/1980 — CH 57 ; Dispositions Type V',
+   criticite:'Critique', types:['V','VL'], cat5:true},
+
+  /* ── SPÉCIFIQUE MINEURS TYPE R/L ── */
+  {id:'MN-001', theme:'Spécifique Mineurs (Type R/L)', sous:'Protection de l\'enfance',
+   label:'Le numéro 119 (Enfance en danger) est affiché de façon visible et accessible aux mineurs et encadrants',
+   ref:'CASF Art. R.227-6 ; Code pénal Art. 434-3',
+   criticite:'Critique', types:['R','L','VL'], cat5:true, reqMineurs:true},
+  {id:'MN-002', theme:'Spécifique Mineurs (Type R/L)', sous:'Protection de l\'enfance',
+   label:'Un référent signalement maltraitance est désigné. Une procédure de signalement est formalisée',
+   ref:'Code pénal Art. 434-3 ; Loi 05/09/2018 VSS',
+   criticite:'Critique', types:['R','L','VL'], cat5:true, reqMineurs:true},
+  {id:'MN-003', theme:'Spécifique Mineurs (Type R/L)', sous:'Honorabilité des encadrants',
+   label:'Le contrôle d\'honorabilité (FIJAIS + Bulletin B2) a été vérifié pour tous les encadrants au contact des mineurs',
+   ref:'Code du sport Art. L212-9 / R212-84-1 ; CASF Art. R.227-6',
+   criticite:'Critique', periodicite:'Trimestrielle', types:['R','L','VL'], cat5:true, reqMineurs:true},
+  {id:'MN-004', theme:'Spécifique Mineurs (Type R/L)', sous:'Taux d\'encadrement',
+   label:'Le taux d\'encadrement est respecté : 1 adulte pour 8 enfants < 6 ans / 1 pour 12 enfants ≥ 6 ans',
+   ref:'CASF Art. R.227-12 à R.227-15',
+   criticite:'Critique', types:['R','L','VL'], cat5:true, reqMineurs:true},
+  {id:'MN-005', theme:'Spécifique Mineurs (Type R/L)', sous:'Déclaration TAM',
+   label:'L\'accueil de mineurs est déclaré auprès du SDJES (anciennement DDCS) via la plateforme TAM',
+   ref:'CASF Art. R.227-2',
+   criticite:'Critique', types:['R','L','VL'], cat5:true, reqMineurs:true},
+  {id:'MN-006', theme:'Spécifique Mineurs (Type R/L)', sous:'Sanitaire mineurs',
+   label:'Des sanitaires séparés et adaptés aux enfants sont disponibles',
+   ref:'CASF Art. R.227-6 ; Arrêté 25/06/1980 — Type R',
+   criticite:'Majeur', types:['R','VL'], cat5:true, reqMineurs:true},
+];
+
+/* ════════════════════════════════════════════════════════════
+   CALENDRIER DES VÉRIFICATIONS PÉRIODIQUES
+════════════════════════════════════════════════════════════ */
+const CALENDRIER_BASE = [
+  {icon:'🧯', titre:'Extincteurs', detail:'Vérification annuelle par organisme agréé (poinçon)', freq:'Annuelle', urgence:'prochain'},
+  {icon:'⚡', titre:'Installation électrique', detail:'Contrôle par bureau de contrôle agréé (Cat.1-4: annuel, Cat.5: 5 ans)', freq:'Annuelle ou 5 ans', urgence:'prochain'},
+  {icon:'💡', titre:'BAES — Test mensuel', detail:'Appui sur le bouton-test de chaque bloc de secours', freq:'Mensuelle', urgence:'urgent'},
+  {icon:'💡', titre:'BAES — Test autonomie 1h', detail:'Test en coupant l\'alimentation, durée 1 heure minimum', freq:'Semestrielle', urgence:'prochain'},
+  {icon:'🚒', titre:'Exercice d\'évacuation', detail:'Simulation avec tout le public présent, compte-rendu dans le registre', freq:'Semestrielle', urgence:'prochain'},
+  {icon:'🔥', titre:'Installation de chauffage', detail:'Entretien annuel par chauffagiste qualifié', freq:'Annuelle', urgence:'ok'},
+  {icon:'🔑', titre:'Commission de sécurité', detail:'Visite périodique selon catégorie ERP (3 à 5 ans pour Cat.1-4)', freq:'3 à 5 ans', urgence:'ok'},
+  {icon:'📋', titre:'Registre de sécurité', detail:'Mise à jour après chaque contrôle, vérification, exercice', freq:'Continue', urgence:'urgent'},
+  {icon:'📄', titre:'DUERP', detail:'Mise à jour annuelle du Document Unique d\'Évaluation des Risques', freq:'Annuelle', urgence:'prochain'},
+  {icon:'🔔', titre:'Système d\'alarme incendie', detail:'Vérification du bon fonctionnement (déclencheurs, centrale)', freq:'Annuelle', urgence:'prochain'},
+];
+
+const CALENDRIER_CULTE = [
+  {icon:'🕯️', titre:'Zone cierges — Inspection', detail:'Vérifier stabilité des supports, dispositifs de récupération de cire, propreté', freq:'Mensuelle', urgence:'urgent'},
+  {icon:'🎵', titre:'Installation orgue', detail:'Vérification électrique spécifique de l\'installation de l\'orgue', freq:'Annuelle', urgence:'ok'},
+];
+
+const CALENDRIER_MINEURS = [
+  {icon:'👮', titre:'Contrôle honorabilité FIJAIS', detail:'Vérification du fichier FIJAIS pour tous les encadrants au contact des mineurs', freq:'Trimestrielle', urgence:'urgent'},
+  {icon:'📝', titre:'Déclaration TAM (SDJES)', detail:'Déclaration de l\'accueil de mineurs 2 mois avant l\'ouverture', freq:'Avant ouverture', urgence:'prochain'},
+];
+
+const CALENDRIER_ASCENSEUR = [
+  {icon:'🛗', titre:'Ascenseur — Contrat entretien', detail:'Vérification du contrat d\'entretien en cours de validité', freq:'Continue', urgence:'ok'},
+  {icon:'🛗', titre:'Ascenseur — Contrôle technique', detail:'Contrôle quinquennal par personne qualifiée indépendante (CCH L134-4)', freq:'Tous les 5 ans', urgence:'ok'},
+];
+
+/* ════════════════════════════════════════════════════════════
+   GLOSSAIRE
+════════════════════════════════════════════════════════════ */
+const GLOSSAIRE = [
+  {terme:'ERP', def:'Établissement Recevant du Public — tout bâtiment accueillant du public, même temporairement.'},
+  {terme:'Type V', def:'Type d\'ERP = Édifices du culte (églises, chapelles, mosquées, synagogues, temples).'},
+  {terme:'Type L', def:'Type d\'ERP = Salles d\'auditions, de conférences, de réunions, de spectacles (salles paroissiales polyvalentes).'},
+  {terme:'Type R', def:'Type d\'ERP = Établissements d\'éveil, d\'enseignement, de formation, de colonies de vacances, catéchisme.'},
+  {terme:'Catégorie 1-4', def:'Grand ERP soumis à toutes les règles de sécurité, avec visite de la commission de sécurité obligatoire.'},
+  {terme:'Catégorie 5', def:'Petit établissement (seuils variables selon le type). Obligations allégées, mais registre de sécurité toujours obligatoire.'},
+  {terme:'BAES', def:'Bloc Autonome d\'Éclairage de Sécurité — luminaire sur batterie qui s\'allume automatiquement en cas de coupure électrique pour guider l\'évacuation.'},
+  {terme:'EAS', def:'Espace d\'Attente Sécurisé — zone protégée où les personnes à mobilité réduite peuvent attendre les secours lors d\'une évacuation.'},
+  {terme:'UP', def:'Unité de Passage — largeur normative de 0,60 m pour le calcul des dégagements (une porte de 0,90m = 1,5 UP).'},
+  {terme:'EI 60', def:'Résistance au feu d\'une paroi pendant 60 minutes (E = Étanchéité aux flammes, I = Isolation thermique).'},
+  {terme:'DUERP / DUER', def:'Document Unique d\'Évaluation des Risques Professionnels — obligatoire pour tout employeur, mis à jour annuellement.'},
+  {terme:'DAE / DEA', def:'Défibrillateur Automatisé Externe — appareil de secours pour les arrêts cardiaques, obligatoire dans les ERP de catégorie 1 à 4.'},
+  {terme:'CCH', def:'Code de la Construction et de l\'Habitation — texte de référence pour les ERP (anciennement, remplacé progressivement par le Code de la construction).'},
+  {terme:'MS / CO / EL / GZ / DF', def:'Sections de l\'Arrêté du 25 juin 1980 : MS=Moyens de Secours, CO=Construction, EL=Électricité, GZ=Gaz, DF=Désenfumage.'},
+  {terme:'FIJAIS', def:'Fichier Judiciaire Automatisé des auteurs d\'Infractions Sexuelles ou violentes — doit être consulté pour tous les encadrants au contact de mineurs.'},
+  {terme:'TAM', def:'Plateforme en ligne du ministère pour Téléservice des Accueils de Mineurs — permet de déclarer un ACM auprès du SDJES.'},
+  {terme:'ACM', def:'Accueil Collectif de Mineurs — séjours, centres de loisirs, catéchisme avec hébergement, etc. Réglementé par le CASF.'},
+  {terme:'SDJES', def:'Service Départemental à la Jeunesse, à l\'Engagement et aux Sports — autorité de contrôle des ACM et des éducateurs sportifs.'},
+  {terme:'PMR', def:'Personne à Mobilité Réduite — inclut fauteuils roulants, mais aussi personnes âgées, femmes enceintes, personnes avec poussettes.'},
+  {terme:'SSI', def:'Système de Sécurité Incendie — ensemble des équipements d\'alarme et de désenfumage (peut aller du simple déclencheur manuel au système centralisé).'},
+  {terme:'RIA', def:'Robinet d\'Incendie Armé — point d\'eau incendie avec tuyau, obligatoire dans certains types d\'ERP.'},
+];
+
+/* ════════════════════════════════════════════════════════════
+   TABLEAU CATÉGORIES
+════════════════════════════════════════════════════════════ */
+const SEUILS_CATEGORIE = [
+  {cat:'1ère catégorie', effectif:'> 1 500 personnes', V:'> 1 500', L:'> 1 500', R:'> 1 500'},
+  {cat:'2ème catégorie', effectif:'701 à 1 500', V:'701-1 500', L:'701-1 500', R:'701-1 500'},
+  {cat:'3ème catégorie', effectif:'301 à 700', V:'301-700', L:'301-700', R:'301-700'},
+  {cat:'4ème catégorie', effectif:'Jusqu\'à 300', V:'jusqu\'à 300', L:'jusqu\'à 300 (seuil à 200)', R:'jusqu\'à 300'},
+  {cat:'5ème catégorie', effectif:'En dessous des seuils', V:'< 300 (locaux intérieurs < 200)', L:'< 200', R:'< 200 (< 100 si hébergement)'},
+];
+
+/* ════════════════════════════════════════════════════════════
+   STATE APPLICATIF
+════════════════════════════════════════════════════════════ */
+let state = {
+  statuts: {}, // id -> 'C' | 'NC' | 'SO'
+  actions: {}, // id -> {action, responsable, echeance}
+};
+
+/* ════════════════════════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════════════════════════ */
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  const btns = document.querySelectorAll('.tab-btn');
+  const map = {config:0,tableau:1,checklist:2,calendrier:3,specifique:4,export:5,glossaire:6};
+  if(map[name]!==undefined) btns[map[name]].classList.add('active');
+  if(name==='checklist') renderChecklist();
+  if(name==='tableau') updateDashboard();
+  if(name==='calendrier') renderCalendrier();
+  if(name==='specifique') renderSpecifique();
+}
+
+/* ════════════════════════════════════════════════════════════
+   CALCUL DE LA CATÉGORIE
+════════════════════════════════════════════════════════════ */
+function getCategorie() {
+  const type = document.getElementById('sel-type').value;
+  const eff = parseInt(document.getElementById('inp-effectif').value)||0;
+  const sommeil = document.getElementById('chk-sommeil').checked;
+
+  if(!type) return {cat:'?', label:'Configurez le type d\'ERP', class:'cat-5'};
+
+  let seuil5 = 300; // défaut type V
+  if(type==='L') seuil5 = 200;
+  if(type==='R') seuil5 = sommeil ? 100 : 200;
+  if(type==='VL') seuil5 = 200; // le plus restrictif
+
+  const est5eme = eff < seuil5;
+
+  if(est5eme) {
+    return {cat:'5ème catégorie', label:`Petit établissement (effectif < ${seuil5} personnes)`, class:'cat-5'};
+  } else if(eff <= 300) {
+    return {cat:'4ème catégorie', label:`ERP 4ème catégorie (effectif 300 à 700)`, class:'cat-1-4'};
+  } else if(eff <= 700) {
+    return {cat:'3ème catégorie', label:`ERP 3ème catégorie (effectif 301 à 700)`, class:'cat-1-4'};
+  } else if(eff <= 1500) {
+    return {cat:'2ème catégorie', label:`ERP 2ème catégorie (effectif 701 à 1 500)`, class:'cat-1-4'};
+  } else {
+    return {cat:'1ère catégorie', label:`ERP 1ère catégorie (effectif > 1 500)`, class:'cat-1-4'};
+  }
+}
+
+function recalculer() {
+  const r = getCategorie();
+  const badge = document.getElementById('badge-categorie');
+  badge.className = 'categorie-badge ' + r.class;
+  document.getElementById('txt-categorie').textContent = r.cat;
+  document.getElementById('txt-detail-cat').textContent = r.label;
+}
+
+/* ════════════════════════════════════════════════════════════
+   FILTRER LES EXIGENCES APPLICABLES
+════════════════════════════════════════════════════════════ */
+function getConfig() {
+  return {
+    type: document.getElementById('sel-type').value || 'V',
+    effectif: parseInt(document.getElementById('inp-effectif').value)||0,
+    etage: document.getElementById('chk-etage').checked,
+    sommeil: document.getElementById('chk-sommeil').checked,
+    cierges: document.getElementById('chk-cierges').checked,
+    orgue: document.getElementById('chk-orgue').checked,
+    mineurs: document.getElementById('chk-mineurs').checked,
+    cuisine: document.getElementById('chk-cuisine').checked,
+    ascenseur: document.getElementById('chk-ascenseur').checked,
+    cat: getCategorie(),
+  };
+}
+
+function exigencesApplicables() {
+  const cfg = getConfig();
+  const isCat5 = cfg.cat.cat === '5ème catégorie';
+
+  return EXIGENCES.filter(e => {
+    // Type ERP
+    const typeOK = e.types.includes(cfg.type) || e.types.includes('Tous');
+    if(!typeOK) return false;
+    // Catégorie 5 : exclure ce qui n'est pas prévu pour cat5
+    if(isCat5 && !e.cat5) return false;
+    // Conditions spécifiques
+    if(e.reqEtage && !cfg.etage) return false;
+    if(e.reqCierges && !cfg.cierges) return false;
+    if(e.reqOrgue && !cfg.orgue) return false;
+    if(e.reqMineurs && !cfg.mineurs) return false;
+    if(e.reqAscenseur && !cfg.ascenseur) return false;
+    return true;
+  });
+}
+
+/* ════════════════════════════════════════════════════════════
+   RENDER CHECKLIST
+════════════════════════════════════════════════════════════ */
+function renderChecklist() {
+  const exigences = exigencesApplicables();
+  const filtreCrit = document.getElementById('filtre-criticite').value;
+  const filtreStatut = document.getElementById('filtre-statut').value;
+
+  const filtrees = exigences.filter(e => {
+    if(filtreCrit !== 'tous' && e.criticite !== filtreCrit) return false;
+    if(filtreStatut !== 'tous') {
+      const s = state.statuts[e.id] || '?';
+      if(filtreStatut === '?' && s !== '?') return false;
+      if(filtreStatut !== '?' && s !== filtreStatut) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('txt-nb-affich').textContent = `${filtrees.length} exigence(s) affichée(s) / ${exigences.length} applicable(s)`;
+
+  // Grouper par thème
+  const themes = {};
+  filtrees.forEach(e => {
+    if(!themes[e.theme]) themes[e.theme] = [];
+    themes[e.theme].push(e);
+  });
+
+  const themeIcons = {
+    'Sécurité Incendie': '🔥',
+    'Installations Techniques': '⚡',
+    'Accessibilité PMR': '♿',
+    'Organisation & Registre de Sécurité': '📋',
+    'Spécifique Culte (Type V)': '⛪',
+    'Spécifique Mineurs (Type R/L)': '👧',
+  };
+
+  let html = '';
+  if(filtrees.length === 0) {
+    html = '<div style="padding:24px;text-align:center;color:var(--texte-doux);background:var(--blanc);border-radius:var(--radius);border:1px solid var(--gris-bord);">Aucune exigence ne correspond aux filtres sélectionnés.</div>';
+  }
+
+  Object.entries(themes).forEach(([theme, items]) => {
+    const icon = themeIcons[theme] || '📌';
+    const ncCount = items.filter(i => state.statuts[i.id]==='NC').length;
+    const cCount = items.filter(i => state.statuts[i.id]==='C').length;
+    const themeId = 'theme-' + theme.replace(/\W/g,'');
+
+    html += `
+      <div class="checklist-section">
+        <div class="section-header" onclick="toggleSection('${themeId}')">
+          <span style="font-size:1.1rem;">${icon}</span>
+          <h3>${theme}</h3>
+          ${ncCount>0 ? `<span class="section-count" style="background:var(--rouge-critique);">🔴 ${ncCount} NC</span>`:''}
+          ${cCount>0 ? `<span class="section-count" style="background:var(--vert-ok);">✅ ${cCount}</span>`:''}
+          <span class="section-count">${items.length} points</span>
+          <span class="section-chevron open" id="chev-${themeId}">▼</span>
+        </div>
+        <div class="checklist-items" id="${themeId}">
+    `;
+
+    items.forEach(e => {
+      const statut = state.statuts[e.id] || '?';
+      const isNC = statut === 'NC';
+      const action = state.actions[e.id] || {};
+
+      const critClass = e.criticite.toLowerCase();
+      const critBadgeClass = critClass + '-badge';
+      const critLabel = e.criticite === 'Critique' ? '⚠️ CRITIQUE — Responsabilité pénale' :
+                        e.criticite === 'Majeur' ? '🔶 MAJEUR' : '🟡 Mineur';
+
+      html += `
+        <div class="check-row ${isNC?'nc-row':''}" id="row-${e.id}">
+          <div class="check-row-top">
+            <div class="criticite-dot ${critClass}"></div>
+            <div class="check-content">
+              <div class="check-label">${e.label}</div>
+              <div class="check-ref">📎 ${e.ref}</div>
+              ${e.periodicite ? `<div class="check-ref" style="color:var(--bleu-clair);">🔄 Périodicité : ${e.periodicite}</div>`:''}
+            </div>
+            <span class="check-badge ${critBadgeClass}">${critLabel}</span>
+          </div>
+          <div class="check-actions">
+            <button class="btn-check btn-c ${statut==='C'?'selected':''}" onclick="setStatut('${e.id}','C',this)">✅ Conforme</button>
+            <button class="btn-check btn-nc ${statut==='NC'?'selected':''}" onclick="setStatut('${e.id}','NC',this)">❌ Non-Conforme</button>
+            <button class="btn-check btn-so ${statut==='SO'?'selected':''}" onclick="setStatut('${e.id}','SO',this)">— Sans objet</button>
+          </div>
+          <div class="nc-fields ${isNC?'show':''}" id="nc-${e.id}">
+            <div style="font-size:.8rem;font-weight:700;color:var(--rouge-critique);margin-bottom:10px;">📝 Plan d'action correctif</div>
+            <div class="nc-fields-grid">
+              <div class="nc-field" style="grid-column:1/-1;">
+                <label>Action corrective à mener</label>
+                <textarea id="ac-action-${e.id}" placeholder="Décrire l'action à réaliser..." onchange="saveAction('${e.id}')">${action.action||''}</textarea>
+              </div>
+              <div class="nc-field">
+                <label>Responsable désigné</label>
+                <input type="text" id="ac-resp-${e.id}" placeholder="Nom / Fonction" value="${action.responsable||''}" onchange="saveAction('${e.id}')">
+              </div>
+              <div class="nc-field">
+                <label>Échéance</label>
+                <input type="date" id="ac-date-${e.id}" value="${action.echeance||''}" onchange="saveAction('${e.id}')">
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `</div></div>`;
+  });
+
+  document.getElementById('checklist-container').innerHTML = html;
+}
+
+function toggleSection(id) {
+  const el = document.getElementById(id);
+  const chev = document.getElementById('chev-'+id);
+  const isOpen = el.style.display !== 'none';
+  el.style.display = isOpen ? 'none' : 'block';
+  if(chev) { chev.classList.toggle('open', !isOpen); }
+}
+
+function setStatut(id, statut, btn) {
+  state.statuts[id] = statut;
+  const row = document.getElementById('row-'+id);
+  const ncFields = document.getElementById('nc-'+id);
+  row.querySelectorAll('.btn-check').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  if(statut === 'NC') {
+    ncFields.classList.add('show');
+    row.classList.add('nc-row');
+  } else {
+    ncFields.classList.remove('show');
+    row.classList.remove('nc-row');
+  }
+  updateDashboard();
+}
+
+function saveAction(id) {
+  state.actions[id] = {
+    action: document.getElementById('ac-action-'+id)?.value || '',
+    responsable: document.getElementById('ac-resp-'+id)?.value || '',
+    echeance: document.getElementById('ac-date-'+id)?.value || '',
+  };
+}
+
+function filtrerChecklist() { renderChecklist(); }
+
+/* ════════════════════════════════════════════════════════════
+   RENDER TABLEAU DE BORD
+════════════════════════════════════════════════════════════ */
+function updateDashboard() {
+  const exigences = exigencesApplicables();
+  const total = exigences.length;
+  let nc = 0, ncCritique = 0, ncMajeur = 0, ok = 0;
+
+  exigences.forEach(e => {
+    const s = state.statuts[e.id];
+    if(s === 'C') ok++;
+    if(s === 'NC') {
+      nc++;
+      if(e.criticite === 'Critique') ncCritique++;
+      if(e.criticite === 'Majeur') ncMajeur++;
+    }
+  });
+
+  const evaluated = exigences.filter(e => state.statuts[e.id] && state.statuts[e.id] !== 'SO').length;
+  const pct = evaluated > 0 ? Math.round(ok / evaluated * 100) : 0;
+  const barColor = pct >= 80 ? 'var(--vert-ok)' : pct >= 50 ? 'var(--orange-majeur)' : 'var(--rouge-critique)';
+  const pctColor = barColor;
+
+  document.getElementById('kpi-critique').textContent = ncCritique;
+  document.getElementById('kpi-majeur').textContent = ncMajeur;
+  document.getElementById('kpi-ok').textContent = ok;
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('pct-global').textContent = evaluated > 0 ? pct + '%' : '—';
+  document.getElementById('pct-global').style.color = pctColor;
+  document.getElementById('bar-global').style.width = pct + '%';
+  document.getElementById('bar-global').style.background = barColor;
+
+  // Liste NC critiques
+  const listeEl = document.getElementById('liste-nc-critique');
+  const ncCritiques = exigences.filter(e => state.statuts[e.id]==='NC' && e.criticite==='Critique');
+  if(ncCritiques.length === 0) {
+    listeEl.innerHTML = '<div style="color:var(--vert-ok);font-weight:600;">✅ Aucune non-conformité critique identifiée à ce stade.</div>';
+  } else {
+    listeEl.innerHTML = ncCritiques.map(e => {
+      const a = state.actions[e.id] || {};
+      return `
+        <div style="margin-bottom:10px;padding:10px 12px;background:var(--rouge-bg);border-radius:8px;border-left:3px solid var(--rouge-critique);">
+          <div style="font-weight:700;color:var(--rouge-critique);font-size:.85rem;">⚠️ ${e.label}</div>
+          <div style="font-size:.75rem;color:var(--texte-doux);margin-top:3px;">📎 ${e.ref}</div>
+          ${a.action ? `<div style="font-size:.78rem;color:var(--texte);margin-top:5px;">📝 Action : ${a.action} | 👤 ${a.responsable||'—'} | 📅 ${a.echeance||'—'}</div>`:'<div style="font-size:.78rem;color:var(--orange-majeur);margin-top:5px;">⚠️ Aucune action corrective saisie</div>'}
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   RENDER CALENDRIER
+════════════════════════════════════════════════════════════ */
+function renderCalendrier() {
+  const cfg = getConfig();
+  let items = [...CALENDRIER_BASE];
+  if(cfg.type==='V' || cfg.type==='VL') items = [...items, ...CALENDRIER_CULTE];
+  if(cfg.mineurs) items = [...items, ...CALENDRIER_MINEURS];
+  if(cfg.ascenseur) items = [...items, ...CALENDRIER_ASCENSEUR];
+
+  const urgenceLabel = {urgent:'🚨 À faire maintenant', prochain:'📅 Prochain échéance', ok:'✅ Planifié'};
+  document.getElementById('calendrier-container').innerHTML = items.map(i=>`
+    <div class="cal-item">
+      <div class="cal-icon">${i.icon}</div>
+      <div class="cal-body">
+        <div class="cal-title">${i.titre}</div>
+        <div class="cal-detail">${i.detail}</div>
+        <span class="cal-badge ${i.urgence}">${urgenceLabel[i.urgence]} — ${i.freq}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ════════════════════════════════════════════════════════════
+   RENDER MODULE SPÉCIFIQUE
+════════════════════════════════════════════════════════════ */
+function renderSpecifique() {
+  const cfg = getConfig();
+
+  // Module culte
+  const culteEl = document.getElementById('module-culte-container');
+  if(cfg.type==='V' || cfg.type==='VL') {
+    culteEl.innerHTML = `
+      <div class="config-card" style="border-left:4px solid var(--or);margin-bottom:16px;">
+        <h2>⛪ Module Spécifique — Édifices du culte (Type V)</h2>
+
+        ${cfg.cierges ? `
+        <div class="alert-box rouge">
+          <div class="alert-icon">🕯️</div>
+          <div class="alert-text">
+            <strong>CIERGES & FLAMMES NUES — Réglementation Type V</strong>
+            Les cierges doivent être placés dans des zones dédiées uniquement, sur supports stables et incombustibles (pas de bois ni de matières plastiques).
+            Les dispositifs de récupération de cire sont obligatoires. Les matériaux environnants (nappes, fleurs séchées, décorations) doivent être distants d'au moins 30 cm de toute flamme.
+            <strong>Un cierge allumé ne peut jamais rester sans surveillance dans un espace non occupé.</strong>
+            <br><em style="font-size:.75rem;">Réf. : Arrêté 25/06/1980 — Dispositions particulières Type V, art. V 1 à V 5</em>
+          </div>
+        </div>
+        ` : '<div class="alert-box bleu"><div class="alert-icon">ℹ️</div><div class="alert-text">Vous n\'avez pas indiqué de cierges. Activez l\'option dans "Mon établissement" si applicable.</div></div>'}
+
+        <div class="alert-box rouge" style="margin-top:12px;">
+          <div class="alert-icon">🌡️</div>
+          <div class="alert-text">
+            <strong>INTERDICTION DES CHAUFFAGES MOBILES</strong>
+            Les appareils de chauffage mobiles (soufflants, radiateurs d'appoint) sont formellement interdits en présence du public dans les édifices du culte.
+            Seuls les systèmes de chauffage fixes (chaudière centrale, plancher chauffant, radiateurs fixés au mur) sont autorisés.
+            <br><em style="font-size:.75rem;">Réf. : Arrêté 25/06/1980 — CH 57</em>
+          </div>
+        </div>
+
+        ${cfg.orgue ? `
+        <div class="alert-box orange" style="margin-top:12px;">
+          <div class="alert-icon">🎵</div>
+          <div class="alert-text">
+            <strong>ORGUE — Installation électrique</strong>
+            L'installation électrique alimentant l'orgue doit faire l'objet d'une vérification spécifique par un électricien qualifié.
+            Les câbles doivent être protégés, sans échauffement ni surcharge. Le disjoncteur dédié doit être identifié dans le tableau électrique.
+            <br><em style="font-size:.75rem;">Réf. : Arrêté 25/06/1980 — EL 23 à EL 28</em>
+          </div>
+        </div>
+        ` : ''}
+
+        <div class="alert-box bleu" style="margin-top:12px;">
+          <div class="alert-icon">📋</div>
+          <div class="alert-text">
+            <strong>REGISTRE DE SÉCURITÉ OBLIGATOIRE (y compris en 5ème catégorie)</strong>
+            Même pour une petite église, le registre de sécurité ERP est obligatoire. Il doit contenir :
+            les rapports de vérification des extincteurs, le contrôle électrique, les dates des exercices d'évacuation, et les observations de la commission de sécurité.
+            Il peut être tenu sur papier ou en version numérique (tablette, clé USB).
+            <br><em style="font-size:.75rem;">Réf. : CCH R.143-44 ; Arrêté 25/06/1980</em>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding:14px;background:var(--gris-fond);border-radius:10px;">
+          <h3 style="font-size:.9rem;font-weight:700;color:var(--bleu-nuit);margin-bottom:10px;">🎄 Dispositifs temporaires (Noël, Pâques, etc.)</h3>
+          <ul style="padding-left:18px;font-size:.83rem;line-height:2;color:var(--texte-doux);">
+            <li>Les illuminations de la crèche doivent utiliser des ampoules basse tension (LED) ou des câbles normalisés.</li>
+            <li>Les guirlandes électriques doivent porter la certification CE et ne pas être laissées branchées sans surveillance.</li>
+            <li>Les décorations végétales (paille, mousse sèche) doivent être traitées ignifuge ou maintenues à distance des sources de chaleur.</li>
+            <li>Avant chaque grand rassemblement (messe de minuit, etc.) : vérifier systématiquement les extincteurs et les issues de secours.</li>
+          </ul>
+        </div>
+      </div>
+    `;
+  } else {
+    culteEl.innerHTML = `<div class="alert-box bleu"><div class="alert-icon">ℹ️</div><div class="alert-text">Le module "Édifices du culte" s'affiche uniquement pour les types V et V+L. Configurez votre établissement dans l'onglet ⚙️.</div></div>`;
+  }
+
+  // Module mineurs
+  const mineursEl = document.getElementById('module-mineurs-container');
+  if(cfg.mineurs) {
+    mineursEl.innerHTML = `
+      <div class="config-card" style="border-left:4px solid var(--rouge-critique);">
+        <h2>👧 Module Spécifique — Accueil de Mineurs</h2>
+
+        <div class="alert-box rouge">
+          <div class="alert-icon">📞</div>
+          <div class="alert-text">
+            <strong>AFFICHAGE OBLIGATOIRE DU 119</strong>
+            Le numéro national d'alerte pour l'enfance en danger (<strong>119</strong>) doit être affiché de façon visible et accessible aux mineurs et aux encadrants.
+            Un référent signalement maltraitance doit être désigné nominalement.
+            <br><em style="font-size:.75rem;">Réf. : CASF Art. R.227-6 ; Code pénal Art. 434-3</em>
+          </div>
+        </div>
+
+        <div class="alert-box rouge" style="margin-top:12px;">
+          <div class="alert-icon">👮</div>
+          <div class="alert-text">
+            <strong>CONTRÔLE D'HONORABILITÉ — OBLIGATOIRE ET TRIMESTRIEL</strong>
+            Tout adulte encadrant des mineurs doit avoir son honorabilité vérifiée via :
+            <br>• Le <strong>FIJAIS</strong> (Fichier des auteurs d'Infractions Sexuelles) — consulté auprès du SDJES
+            <br>• Le <strong>Bulletin B2</strong> du casier judiciaire — demandé à l'embauche
+            <br>Ce contrôle est <strong>trimestriel</strong> et doit être consigné dans un registre dédié. L'absence de vérification engage la responsabilité pénale personnelle du directeur.
+            <br><em style="font-size:.75rem;">Réf. : Code du sport Art. L212-9 / R212-84-1</em>
+          </div>
+        </div>
+
+        <div class="alert-box orange" style="margin-top:12px;">
+          <div class="alert-icon">👥</div>
+          <div class="alert-text">
+            <strong>TAUX D'ENCADREMENT RÉGLEMENTAIRE</strong>
+            <br>• Enfants de <strong>moins de 6 ans</strong> : 1 adulte pour 8 enfants
+            <br>• Enfants de <strong>6 ans et plus</strong> : 1 adulte pour 12 enfants (accueil de loisirs) / 1 pour 8 (séjour avec hébergement)
+            <br>• Baignade surveillée : 1 surveillant pour 20 enfants dans l'eau (SB ou BNSSA obligatoire)
+            <br><em style="font-size:.75rem;">Réf. : CASF Art. R.227-12 à R.227-15</em>
+          </div>
+        </div>
+
+        <div class="alert-box bleu" style="margin-top:12px;">
+          <div class="alert-icon">📝</div>
+          <div class="alert-text">
+            <strong>DÉCLARATION TAM OBLIGATOIRE</strong>
+            Tout accueil collectif de mineurs (même catéchisme hebdomadaire ou camp de vacances paroissial) doit être déclaré via la plateforme <strong>TAM</strong> auprès du SDJES,
+            <strong>2 mois minimum avant l'ouverture.</strong>
+            <br><em style="font-size:.75rem;">Réf. : CASF Art. R.227-2</em>
+          </div>
+        </div>
+
+        <div class="alert-box orange" style="margin-top:12px;">
+          <div class="alert-icon">🏠</div>
+          <div class="alert-text">
+            <strong>HÉBERGEMENT (Si locaux à sommeil cochés)</strong>
+            En cas d'hébergement de mineurs, l'établissement est classé ERP Type R avec des exigences renforcées :
+            surveillance de nuit formalisée, séparation des dortoirs, exercice d'évacuation nocturne.
+            <br><em style="font-size:.75rem;">Réf. : CASF Art. R.227-6 ; Arrêté 25/06/1980 Type R</em>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    mineursEl.innerHTML = `<div class="alert-box bleu" style="margin-top:0;"><div class="alert-icon">ℹ️</div><div class="alert-text">Le module "Accueil de Mineurs" s'affiche si vous avez coché "Présence de mineurs" dans la configuration.</div></div>`;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   RENDER GLOSSAIRE
+════════════════════════════════════════════════════════════ */
+function renderGlossaire() {
+  document.getElementById('glossaire-container').innerHTML = GLOSSAIRE.map(g=>`
+    <div class="glossaire-item">
+      <dt>${g.terme}</dt>
+      <dd>${g.def}</dd>
+    </div>
+  `).join('');
+
+  document.getElementById('table-categorie').innerHTML = SEUILS_CATEGORIE.map((r,i)=>`
+    <tr style="background:${i%2===0?'#f8f9fc':'#ffffff'}">
+      <td style="padding:9px 14px;font-weight:700;">${r.cat}</td>
+      <td style="padding:9px 14px;">${r.effectif}</td>
+      <td style="padding:9px 14px;">${r.V}</td>
+      <td style="padding:9px 14px;">${r.L}</td>
+      <td style="padding:9px 14px;">${r.R}</td>
+    </tr>
+  `).join('');
+}
+
+/* ════════════════════════════════════════════════════════════
+   EXPORT CSV
+════════════════════════════════════════════════════════════ */
+function exportCSV() {
+  const cfg = getConfig();
+  const exigences = exigencesApplicables();
+  const date = new Date().toLocaleDateString('fr-FR');
+
+  const headers = ['ID','Thématique','Sous-thématique','Exigence','Référence','Criticité','Statut','Action corrective','Responsable','Échéance'];
+  const rows = exigences.map(e => {
+    const s = state.statuts[e.id] || 'Non évalué';
+    const a = state.actions[e.id] || {};
+    return [
+      e.id, e.theme, e.sous,
+      `"${e.label.replace(/"/g,'""')}"`,
+      `"${e.ref.replace(/"/g,'""')}"`,
+      e.criticite,
+      s==='C'?'Conforme':s==='NC'?'Non-Conforme':s==='SO'?'Sans objet':'Non évalué',
+      `"${(a.action||'').replace(/"/g,'""')}"`,
+      `"${(a.responsable||'').replace(/"/g,'""')}"`,
+      a.echeance||'',
+    ].join(',');
+  });
+
+  const csv = [
+    `# Plan d'action conformité ERP — ${cfg.type} — ${cfg.cat.cat} — Généré le ${date}`,
+    headers.join(','),
+    ...rows
+  ].join('\n');
+
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `plan-action-conformite-erp-${date.replace(/\//g,'-')}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+/* ════════════════════════════════════════════════════════════
+   EXPORT JSON
+════════════════════════════════════════════════════════════ */
+function exportJSON() {
+  const cfg = getConfig();
+  const exigences = exigencesApplicables();
+
+  const data = {
+    meta: {
+      date: new Date().toISOString(),
+      outil: 'Pilotage Conformité ERP v2026',
+      etablissement: {
+        type: cfg.type,
+        effectif: cfg.effectif,
+        categorie: cfg.cat.cat,
+        caracteristiques: {etage:cfg.etage,sommeil:cfg.sommeil,cierges:cfg.cierges,orgue:cfg.orgue,mineurs:cfg.mineurs,ascenseur:cfg.ascenseur}
+      }
+    },
+    conformite: {
+      total: exigences.length,
+      conformes: exigences.filter(e=>state.statuts[e.id]==='C').length,
+      nonConformes: exigences.filter(e=>state.statuts[e.id]==='NC').length,
+      sansObjet: exigences.filter(e=>state.statuts[e.id]==='SO').length,
+      nonEvalues: exigences.filter(e=>!state.statuts[e.id]).length,
+    },
+    exigences: exigences.map(e => ({
+      id: e.id, theme: e.theme, sous: e.sous, label: e.label, ref: e.ref,
+      criticite: e.criticite,
+      statut: state.statuts[e.id]||'Non évalué',
+      action: state.actions[e.id]||null
+    }))
+  };
+
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=`conformite-erp-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+/* ════════════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════════════ */
+// Valeur CSS manquante
+document.querySelector('#table-categorie') && document.getElementById('table-categorie');
+
+window.addEventListener('DOMContentLoaded', () => {
+  recalculer();
+  renderGlossaire();
+  renderChecklist();
+  renderCalendrier();
+  renderSpecifique();
+  updateDashboard();
+});
+</script>
+</body>
+</html>
